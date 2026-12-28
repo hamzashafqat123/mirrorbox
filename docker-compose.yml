@@ -1,0 +1,38 @@
+# A real S3-compatible server on this machine, and MirrorBox in a container. For trying things out: the keys are in this folder.
+services:
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    command: ["server", "-dir=/data", "-ip.bind=0.0.0.0", "-s3", "-s3.config=/etc/s3.json", "-master.volumeSizeLimitMB=128"]
+    configs:
+      - source: identities
+        target: /etc/s3.json
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["objects:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # docker compose run --rm mirrorbox /source s3://demo/photos
+  mirrorbox:
+    build: .
+    image: mirrorbox
+    profiles: ["tool"]
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: "${MIRRORBOX_ACCESS_KEY:?Copy .env.example to .env first}"
+      AWS_SECRET_ACCESS_KEY: "${MIRRORBOX_SECRET_KEY:?Copy .env.example to .env first}"
+      AWS_ENDPOINT_URL: http://s3:8333
+    volumes:
+      - "${MIRRORBOX_FOLDER:-./docs}:/source:ro"
+
+configs:
+  identities:
+    content: |
+      {"identities": [{"name": "demo", "credentials": [{"accessKey": "${MIRRORBOX_ACCESS_KEY:?Copy .env.example to .env first}", "secretKey": "${MIRRORBOX_SECRET_KEY:?Copy .env.example to .env first}"}], "actions": ["Admin", "Read", "Write", "List", "Tagging"]}]}
+
+volumes:
+  objects:

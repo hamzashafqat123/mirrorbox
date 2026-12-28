@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore MirrorBox.sln
+      - name: Lint (dotnet format)
+        if: runner.os == 'Linux'
+        run: dotnet format MirrorBox.sln --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build MirrorBox.sln -c Release --no-restore
+      - name: Rules, stores, random trees and a fault at every request
+        run: dotnet test tests/MirrorBox.Tests -c Release --no-build
+      - name: Real processes, killed at chosen moments
+        run: dotnet test tests/MirrorBox.ProcessTests -c Release --no-build
+
+  # The tests above use a test server that I wrote. This job runs the same client against SeaweedFS, and checks the result with curl,
+  # which has its own implementation of Signature Version 4.
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 30
+    env:
+      URL: http://127.0.0.1:8333/demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Start the S3 server and create a bucket
+        run: |
+          cp .env.example .env
+          mkdir -p "$RUNNER_TEMP/site" "$RUNNER_TEMP/tools"
+          sed -i "s|^MIRRORBOX_FOLDER=.*|MIRRORBOX_FOLDER=$RUNNER_TEMP/site|" .env
+          docker compose up --build --detach --wait --wait-timeout 300 s3
+          docker compose build mirrorbox
+          cat > "$RUNNER_TEMP/tools/s3" <<'EOF'
+          #!/bin/bash
+          . ./.env
+          exec curl -sS --fail-with-body --retry 5 --retry-all-errors --aws-sigv4 "aws:amz:us-east-1:s3" --user "$MIRRORBOX_ACCESS_KEY:$MIRRORBOX_SECRET_KEY" "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/tools/s3"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/tools/s3" -X PUT "$URL"
+      - name: The tests for a real server
+        run: |
+          . ./.env
+          export MIRRORBOX_TEST_ENDPOINT=http://127.0.0.1:8333 AWS_ACCESS_KEY_ID="$MIRRORBOX_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$MIRRORBOX_SECRET_KEY"
+          dotnet test tests/MirrorBox.Tests -c Release --filter RealServerTests --logger 'console;verbosity=normal' | tee real.log
+          grep -E 'Passed .*A_real_server_agrees' real.log
+      - name: The container mirrors a folder, and curl finds the same bytes
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site/notes"
+          echo one > "$site/index.html"
+          echo draft > "$site/notes/draft.txt"
+          head -c 40000000 /dev/urandom > "$site/film.bin"
+          docker compose run --rm mirrorbox /source s3://demo/site
+          for f in index.html notes/draft.txt film.bin; do
+            test "$(s3 "$URL/site/$f" | sha256sum | cut -d' ' -f1)" = "$(sha256sum < "$site/$f" | cut -d' ' -f1)"
+          done
+          docker compose run --rm mirrorbox /source s3://demo/site | tee again.log
+          grep -q '0 to copy' again.log
+      - name: A container is killed in the middle of an upload in parts
+        run: |
+          site="$RUNNER_TEMP/site"
+          old=$(sha256sum < "$site/film.bin" | cut -d' ' -f1)
+          head -c 40000000 /dev/urandom > "$site/film.bin"
+          rm "$site/notes/draft.txt"
+          docker compose run --detach --name slow mirrorbox /source s3://demo/site --part-size 5M --parallel 2 --bwlimit 4M
+          # At least one part has arrived, and the limit keeps the rest away for several seconds.
+          for i in $(seq 100); do
+            id=$(s3 "$URL?prefix=site%2Ffilm.bin&uploads=" | grep -o '<UploadId>[^<]*' | head -1 | cut -d'>' -f2)
+            if [ -n "$id" ] && s3 "$URL/site/film.bin?uploadId=$id" | grep -q '<PartNumber>'; then break; fi
+            sleep 0.1
+          done
+          test -n "$id"
+          docker kill slow
+          docker inspect slow --format '{{.State.ExitCode}}' | grep -x 137
+          docker rm slow
+          test "$(s3 "$URL/site/film.bin" | sha256sum | cut -d' ' -f1)" = "$old"
+          test "$(s3 "$URL/site/notes/draft.txt")" = draft
+      - name: The next run finishes the work and removes the unfinished upload
+        run: |
+          site="$RUNNER_TEMP/site"
+          docker compose run --rm mirrorbox /source s3://demo/site
+          test "$(s3 "$URL/site/film.bin" | sha256sum | cut -d' ' -f1)" = "$(sha256sum < "$site/film.bin" | cut -d' ' -f1)"
+          test "$(curl -s -o /dev/null -w '%{http_code}' $(. ./.env; echo --aws-sigv4 aws:amz:us-east-1:s3 --user "$MIRRORBOX_ACCESS_KEY:$MIRRORBOX_SECRET_KEY") "$URL/site/notes/draft.txt")" = 404
+          ! s3 "$URL?prefix=site%2Ffilm.bin&uploads=" | grep '<UploadId>'
+      - name: An empty source is refused
+        run: |
+          mkdir "$RUNNER_TEMP/nothing"
+          code=0
+          docker compose run --rm --volume "$RUNNER_TEMP/nothing:/nothing:ro" mirrorbox /nothing s3://demo/site || code=$?
+          test $code = 3
+          s3 "$URL/site/index.html" | grep -x one
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail 60 s3

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="917" height="1184" viewBox="0 0 917 1184" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14">
+<title>Four runs of MirrorBox in a terminal</title>
+<rect width="917" height="1184" rx="10" fill="#0b1f1d"/>
+<text xml:space="preserve" x="22.0" y="36" textLength="378.0" fill="#8fa9a5"># A first copy. The large file goes in parts.</text>
+<text xml:space="preserve" x="22.0" y="56" textLength="260.4" fill="#ffffff" font-weight="700">$ mirrorbox site s3://demo/site</text>
+<text xml:space="preserve" x="22.0" y="76" textLength="75.6" fill="#ffffff" font-weight="700">MirrorBox</text>
+<text xml:space="preserve" x="22.0" y="96" textLength="100.8" fill="#e9e5dc">  from  site</text>
+<text xml:space="preserve" x="22.0" y="116" textLength="193.2" fill="#e9e5dc">  to    s3://demo/site/</text>
+<text xml:space="preserve" x="22.0" y="156" textLength="33.6" fill="#ffffff" font-weight="700">Plan</text>
+<text xml:space="preserve" x="55.6" y="156" textLength="394.8" fill="#e9e5dc">  6 to copy (18.8 MB), 0 to delete, 0 unchanged</text>
+<text xml:space="preserve" x="38.8" y="176" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="176" textLength="470.4" fill="#e9e5dc">  assets/app.css                                 17.9 KB</text>
+<text xml:space="preserve" x="38.8" y="196" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="196" textLength="470.4" fill="#e9e5dc">  assets/logo.svg                                 2.0 KB</text>
+<text xml:space="preserve" x="38.8" y="216" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="216" textLength="470.4" fill="#e9e5dc">  index.html                                      4.1 KB</text>
+<text xml:space="preserve" x="38.8" y="236" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="236" textLength="470.4" fill="#e9e5dc">  media/größe &amp; maß 100%.jpg                      234 KB</text>
+<text xml:space="preserve" x="38.8" y="256" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="256" textLength="470.4" fill="#e9e5dc">  media/tour.mp4                                 18.6 MB</text>
+<text xml:space="preserve" x="38.8" y="276" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="276" textLength="470.4" fill="#e9e5dc">  notes/draft.txt                                  912 B</text>
+<text xml:space="preserve" x="22.0" y="316" textLength="42.0" fill="#7ddfb3">Done.</text>
+<text xml:space="preserve" x="64.0" y="316" textLength="504.0" fill="#e9e5dc"> The target is an exact mirror of the source as it was read.</text>
+<text xml:space="preserve" x="22.0" y="336" textLength="520.8" fill="#8fa9a5">  6 copied, 0 deleted, 0 unchanged, 0 requests repeated, 0.7 s</text>
+<text xml:space="preserve" x="22.0" y="356" textLength="109.2" fill="#8fa9a5">  exit code 0</text>
+<text xml:space="preserve" x="22.0" y="396" textLength="630.0" fill="#8fa9a5"># One file changed, one is new, one is gone. The server refuses one upload.</text>
+<text xml:space="preserve" x="22.0" y="416" textLength="260.4" fill="#ffffff" font-weight="700">$ mirrorbox site s3://demo/site</text>
+<text xml:space="preserve" x="22.0" y="436" textLength="75.6" fill="#ffffff" font-weight="700">MirrorBox</text>
+<text xml:space="preserve" x="22.0" y="456" textLength="100.8" fill="#e9e5dc">  from  site</text>
+<text xml:space="preserve" x="22.0" y="476" textLength="193.2" fill="#e9e5dc">  to    s3://demo/site/</text>
+<text xml:space="preserve" x="22.0" y="516" textLength="33.6" fill="#ffffff" font-weight="700">Plan</text>
+<text xml:space="preserve" x="55.6" y="516" textLength="394.8" fill="#e9e5dc">  2 to copy (13.2 KB), 1 to delete, 4 unchanged</text>
+<text xml:space="preserve" x="38.8" y="536" textLength="75.6" fill="#7ddfb3">+ new    </text>
+<text xml:space="preserve" x="114.4" y="536" textLength="470.4" fill="#e9e5dc">  news/2026.html                                  8.9 KB</text>
+<text xml:space="preserve" x="38.8" y="556" textLength="75.6" fill="#f3cf7a">~ changed</text>
+<text xml:space="preserve" x="114.4" y="556" textLength="470.4" fill="#e9e5dc">  index.html                                      4.3 KB</text>
+<text xml:space="preserve" x="38.8" y="576" textLength="75.6" fill="#ff8a7d">- delete </text>
+<text xml:space="preserve" x="114.4" y="576" textLength="470.4" fill="#e9e5dc">  notes/draft.txt                                  912 B</text>
+<text xml:space="preserve" x="22.0" y="616" textLength="109.2" fill="#ff8a7d">Not finished.</text>
+<text xml:space="preserve" x="131.2" y="616" textLength="386.4" fill="#e9e5dc"> 1 problem. Nothing was deleted at the target.</text>
+<text xml:space="preserve" x="38.8" y="636" textLength="75.6" fill="#ff8a7d">! problem</text>
+<text xml:space="preserve" x="114.4" y="636" textLength="453.6" fill="#e9e5dc">  index.html: PUT site/index.html: AccessDenied (403).</text>
+<text xml:space="preserve" x="22.0" y="656" textLength="520.8" fill="#8fa9a5">  1 copied, 0 deleted, 4 unchanged, 0 requests repeated, 0.3 s</text>
+<text xml:space="preserve" x="22.0" y="676" textLength="109.2" fill="#8fa9a5">  exit code 1</text>
+<text xml:space="preserve" x="22.0" y="716" textLength="176.4" fill="#8fa9a5"># The cause is fixed.</text>
+<text xml:space="preserve" x="22.0" y="736" textLength="260.4" fill="#ffffff" font-weight="700">$ mirrorbox site s3://demo/site</text>
+<text xml:space="preserve" x="22.0" y="756" textLength="75.6" fill="#ffffff" font-weight="700">MirrorBox</text>
+<text xml:space="preserve" x="22.0" y="776" textLength="100.8" fill="#e9e5dc">  from  site</text>
+<text xml:space="preserve" x="22.0" y="796" textLength="193.2" fill="#e9e5dc">  to    s3://demo/site/</text>
+<text xml:space="preserve" x="22.0" y="836" textLength="33.6" fill="#ffffff" font-weight="700">Plan</text>
+<text xml:space="preserve" x="55.6" y="836" textLength="386.4" fill="#e9e5dc">  1 to copy (4.3 KB), 1 to delete, 5 unchanged</text>
+<text xml:space="preserve" x="38.8" y="856" textLength="75.6" fill="#f3cf7a">~ changed</text>
+<text xml:space="preserve" x="114.4" y="856" textLength="470.4" fill="#e9e5dc">  index.html                                      4.3 KB</text>
+<text xml:space="preserve" x="38.8" y="876" textLength="75.6" fill="#ff8a7d">- delete </text>
+<text xml:space="preserve" x="114.4" y="876" textLength="470.4" fill="#e9e5dc">  notes/draft.txt                                  912 B</text>
+<text xml:space="preserve" x="22.0" y="916" textLength="42.0" fill="#7ddfb3">Done.</text>
+<text xml:space="preserve" x="64.0" y="916" textLength="504.0" fill="#e9e5dc"> The target is an exact mirror of the source as it was read.</text>
+<text xml:space="preserve" x="22.0" y="936" textLength="520.8" fill="#8fa9a5">  1 copied, 1 deleted, 5 unchanged, 0 requests repeated, 0.3 s</text>
+<text xml:space="preserve" x="22.0" y="956" textLength="109.2" fill="#8fa9a5">  exit code 0</text>
+<text xml:space="preserve" x="22.0" y="996" textLength="571.2" fill="#8fa9a5"># The source folder is empty, perhaps because a disk is not mounted.</text>
+<text xml:space="preserve" x="22.0" y="1016" textLength="260.4" fill="#ffffff" font-weight="700">$ mirrorbox site s3://demo/site</text>
+<text xml:space="preserve" x="22.0" y="1036" textLength="75.6" fill="#ffffff" font-weight="700">MirrorBox</text>
+<text xml:space="preserve" x="22.0" y="1056" textLength="100.8" fill="#e9e5dc">  from  site</text>
+<text xml:space="preserve" x="22.0" y="1076" textLength="193.2" fill="#e9e5dc">  to    s3://demo/site/</text>
+<text xml:space="preserve" x="22.0" y="1116" textLength="67.2" fill="#ff8a7d">Refused.</text>
+<text xml:space="preserve" x="89.2" y="1116" textLength="806.4" fill="#e9e5dc"> The source is empty: site. An exact mirror of it would delete everything at the target. If that</text>
+<text xml:space="preserve" x="22.0" y="1136" textLength="361.2" fill="#e9e5dc">is what you want, add --allow-empty-source.</text>
+<text xml:space="preserve" x="22.0" y="1156" textLength="109.2" fill="#8fa9a5">  exit code 3</text>
+</svg>
