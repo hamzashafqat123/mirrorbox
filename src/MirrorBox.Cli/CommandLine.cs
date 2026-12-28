@@ -162,11 +162,11 @@ public sealed record CommandLine
 
     private static long Size(string name, string value, long least)
     {
-        var factor = value.ToUpperInvariant() switch
+        var factor = value.LastOrDefault() switch
         {
-        [.., 'K'] => 1024L,
-        [.., 'M'] => 1024L * 1024,
-        [.., 'G'] => 1024L * 1024 * 1024,
+            'K' or 'k' => 1024L,
+            'M' or 'm' => 1024L * 1024,
+            'G' or 'g' => 1024L * 1024 * 1024,
             _ => 1,
         };
         return Number(name, factor == 1 ? value : value[..^1], 0, 1024 * 1024) * factor is var size && size >= least && factor > 1
